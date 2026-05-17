@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Premium Mobile Banking Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Ultra Premium Color Palette */
+            --primary: #0056D2;
+            --primary-dark: #003B95;
+            --primary-light: #E0EFFF;
+            --primary-gradient: linear-gradient(135deg, #0056D2 0%, #0088FF 100%);
+            --success: #059669;
+            --success-light: #D1FAE5;
+            --success-gradient: linear-gradient(135deg, #059669 0%, #10B981 100%);
+            --danger: #E11D48;
+            --danger-light: #FFE4E6;
+            --warning: #F59E0B;
+            
+            /* Neutral Colors */
+            --bg-outer: #E2E8F0;
+            --bg-app: #F4F7FB;
+            --white: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-gray: #334155;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            
+            /* Borders & Shadows */
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --radius-xl: 36px;
+            --shadow-soft: 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-float: 0 12px 30px rgba(0, 86, 210, 0.15);
+            --shadow-success: 0 12px 30px rgba(16, 185, 129, 0.2);
+            --shadow-danger: 0 12px 30px rgba(225, 29, 72, 0.15);
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            
+            /* Easing Variables */
+            --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-in-out: cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-fast: all 0.2s var(--ease-in-out);
+            --transition-smooth: all 0.4s var(--ease-in-out);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- DESKTOP TO MOBILE CONTAINER ARCHITECTURE --- */
+        body {
+            background-color: var(--bg-outer);
+            display: flex; justify-content: center;
+            min-height: 100dvh; overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #app-container {
+            width: 100%; max-width: 480px; 
+            background-color: var(--bg-app);
+            position: relative; min-height: 100dvh;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER BERSIH --- */
+        header {
+            background: var(--primary-gradient);
+            color: var(--white);
+            padding: calc(20px + env(safe-area-inset-top)) 24px 20px; 
+            border-bottom-left-radius: var(--radius-lg);
+            border-bottom-right-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px rgba(0, 86, 210, 0.2);
+            position: sticky; top: 0; z-index: 50;
+        }
+
+        .header-content { display: flex; align-items: center; }
+        
+        /* TOMBOL BACK DIUPDATE AGAR HILANG DI AWAL NAMUN TIDAK MERUSAK LAYOUT */
+        .btn-back {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+            color: white; width: 44px; height: 44px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+            
+            opacity: 0; /* Sembunyikan di awal */
+            visibility: hidden; /* Sembunyikan di awal */
+            pointer-events: none; /* Matikan klik di awal */
+        }
+        .btn-back:active { transform: scale(0.9); background: rgba(255,255,255,0.25); }
+
+        header h1 {
+            flex: 1; text-align: center; font-size: 16px; font-weight: 600;
+            letter-spacing: 0.5px; margin-right: 44px;
+        }
+
+        /* --- MAIN LAYOUT --- */
+        main {
+            padding: 24px 24px calc(40px + env(safe-area-inset-bottom));
+            flex: 1; display: flex; flex-direction: column; position: relative;
+        }
+
+        .step-container { display: none; width: 100%; animation: fadeSlideUp 0.6s var(--ease-out-back); }
+        .step-container.active { display: block; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.95); display:none;} }
+
+        .fade-out-anim { animation: fadeOut 0.4s forwards; }
+
+        /* --- BRANDING TOP (BI LOGO RECONSTRUCTED) --- */
+        .branding-top { 
+            display: flex; justify-content: center; margin-bottom: 24px; 
+        }
+        .branding-top .brand-wrapper {
+            display: flex; align-items: center; justify-content: center;
+        }
+        .branding-top .brand-wrapper img { 
+            height: 38px; object-fit: contain; 
+            filter: none !important; 
+        }
+
+        /* --- PREMIUM CARD --- */
+        .card {
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg); padding: 28px 24px;
+            box-shadow: var(--shadow-soft); border: 1px solid var(--white);
+            margin-bottom: 24px; position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--primary-gradient); opacity: 0; transition: var(--transition-smooth);
+        }
+        .card.active-card::before { opacity: 1; }
+
+        /* --- MODERN FLOATING INPUTS --- */
+        .form-group { margin-bottom: 24px; position: relative; }
+        .input-wrapper {
+            position: relative; background: #F8FAFC; border: 1.5px solid var(--border);
+            border-radius: var(--radius-md); display: flex; align-items: center;
+            transition: var(--transition-smooth); height: 64px;
+        }
+        .input-wrapper.interactive:active { transform: scale(0.98); background: #F1F5F9; }
+        .input-wrapper.focused { background: var(--white); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
+        .input-wrapper.error { background: var(--white); border-color: var(--danger); box-shadow: 0 0 0 4px var(--danger-light); animation: shake 0.4s ease-in-out; }
+        
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+
+        .floating-label {
+            position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 15px; font-weight: 500;
+            transition: var(--transition-smooth); pointer-events: none;
+        }
+        
+        .input-wrapper input {
+            border: none; background: transparent; width: 100%; height: 100%;
+            padding: 24px 20px 8px; font-size: 16px; font-weight: 700; color: var(--text-dark);
+            outline: none; letter-spacing: 0.5px;
+        }
+        
+        .input-wrapper input:focus ~ .floating-label,
+        .input-wrapper input:not(:placeholder-shown) ~ .floating-label {
+            top: 18px; font-size: 11px; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;
+        }
+        .input-wrapper.error input:focus ~ .floating-label,
+        .input-wrapper.error input:not(:placeholder-shown) ~ .floating-label { color: var(--danger); }
+
+        .input-wrapper i.icon-right { color: var(--text-muted); font-size: 18px; position: absolute; right: 20px; pointer-events: none; }
+
+        .error-message {
+            color: var(--danger); font-size: 12.5px; font-weight: 600;
+            margin-top: 10px; margin-left: 4px; display: none; animation: fadeInRight 0.3s ease;
+        }
+        .error-message i { margin-right: 6px; }
+        @keyframes fadeInRight { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* --- BUTTONS --- */
+        .btn {
+            position: relative; width: 100%; padding: 18px; border-radius: var(--radius-md);
+            border: none; font-size: 16px; font-weight: 700; cursor: pointer;
+            overflow: hidden; transition: var(--transition-smooth);
+            display: flex; justify-content: center; align-items: center; letter-spacing: 0.5px;
+        }
+        .btn-primary { background: var(--bg-outer); color: #94A3B8; pointer-events: none; }
+        .btn-primary.active { background: var(--primary-gradient); color: var(--white); pointer-events: auto; box-shadow: var(--shadow-float); }
+        .btn-primary.active:active { transform: scale(0.96); box-shadow: none; }
+
+        .btn-success { background: var(--bg-outer); color: #94A3B8; pointer-events: none; }
+        .btn-success.active { background: var(--success-gradient); color: var(--white); pointer-events: auto; box-shadow: var(--shadow-success); }
+        .btn-success.active:active { transform: scale(0.96); box-shadow: none; }
+
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:active { background: var(--primary-light); transform: scale(0.96); }
+
+        .ripple {
+            position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.4);
+            transform: scale(0); animation: rippleAnim 0.6s linear; pointer-events: none;
+        }
+        @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+        /* --- FIXED BOTTOM SHEET (MODAL) --- */
+        .backdrop {
+            position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; height: 100dvh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 100; opacity: 0; visibility: hidden; transition: opacity 0.4s ease;
+        }
+        .backdrop.show { opacity: 1; visibility: visible; }
+
+        .bottom-sheet {
+            position: fixed; bottom: 0; left: 50%; width: 100%; max-width: 480px; height: 88dvh;
+            background: var(--white); border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl);
+            z-index: 101; transform: translate(-50%, 100%); transition: transform 0.5s var(--ease-out-back);
+            display: flex; flex-direction: column; box-shadow: 0 -15px 50px rgba(0,0,0,0.15);
+        }
+        .bottom-sheet.show { transform: translate(-50%, 0); }
+
+        .sheet-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); }
+        .drag-handle { width: 50px; height: 5px; background: #CBD5E1; border-radius: 10px; margin: 0 auto 24px; }
+        .sheet-title { display: flex; justify-content: space-between; align-items: center; }
+        .sheet-title h2 { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .btn-close {
+            width: 38px; height: 38px; border-radius: 50%; background: var(--bg-app);
+            border: none; color: var(--text-muted); cursor: pointer; display: flex; justify-content: center; align-items: center;
+        }
+        .btn-close:active { background: #CBD5E1; transform: scale(0.9); }
+
+        .sheet-search { padding: 20px 24px 10px; }
+        .search-box {
+            display: flex; align-items: center; background: var(--bg-app);
+            border-radius: var(--radius-md); padding: 16px 20px; border: 1.5px solid transparent; transition: var(--transition-fast);
+        }
+        .search-box:focus-within { background: var(--white); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
+        .search-box i { color: var(--text-muted); margin-right: 14px; font-size: 16px; }
+        .search-box input { border: none; background: transparent; width: 100%; outline: none; font-size: 15px; font-weight: 500;}
+
+        .sheet-body { flex: 1; overflow-y: auto; padding: 0 24px calc(24px + env(safe-area-inset-bottom)); }
+        .sheet-body::-webkit-scrollbar { display: none; }
+
+        .section-label { font-size: 12px; color: var(--text-muted); font-weight: 700; margin: 24px 0 16px; letter-spacing: 0.8px; text-transform: uppercase;}
+
+        .bank-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .bank-card {
+            background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 20px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition-fast); box-shadow: var(--shadow-soft);
+        }
+        .bank-card:active { transform: scale(0.92); background: var(--primary-light); border-color: var(--primary); box-shadow: none; }
+        
+        /* Bulatan badge logo perbankan populer dan pencarian dioptimalkan */
+        .bank-logo {
+            width: 48px; height: 48px; border-radius: 50%; background: var(--bg-app);
+            display: flex; justify-content: center; align-items: center; margin-bottom: 14px; font-weight: 800; color: var(--primary); font-size: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bank-card span { font-size: 13px; font-weight: 600; color: var(--text-dark); text-align: center; }
+
+        .bank-list-item {
+            display: flex; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s;
+        }
+        .bank-list-item:active { background: var(--bg-app); border-radius: var(--radius-sm); padding-left: 12px; }
+        .bank-list-icon {
+            width: 44px; height: 44px; border-radius: 14px; background: var(--primary-light); color: var(--primary);
+            display: flex; justify-content: center; align-items: center; margin-right: 18px; font-size: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bank-list-name { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+
+        /* Pengunci dimensi gambar agar menyesuaikan bundaran secara presisi */
+        .bank-logo img, .bank-list-icon img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            padding: 4px;
+            background: #ffffff;
+            z-index: 2;
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- HIGH-END SECURITY LOADING SCREEN --- */
+        .loading-overlay {
+            position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 100dvh;
+            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 32px; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+        }
+        .loading-overlay.active { opacity: 1; visibility: visible; }
+
+        .security-spinner-wrapper {
+            position: relative; width: 110px; height: 110px; margin-bottom: 40px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .security-spinner {
+            position: absolute; width: 100%; height: 100%;
+            border-radius: 50%; border: 4px solid transparent;
+            border-top-color: var(--primary); border-bottom-color: var(--primary);
+            animation: spinSmooth 1.5s linear infinite;
+            box-shadow: 0 10px 30px rgba(0, 86, 210, 0.15);
+        }
+        .security-spinner::before {
+            content: ''; position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border-radius: 50%; border: 4px solid transparent;
+            border-left-color: rgba(0, 86, 210, 0.3); border-right-color: rgba(0, 86, 210, 0.3);
+            animation: spinSmooth 2s linear infinite reverse;
+        }
+        .security-spinner-wrapper i {
+            font-size: 38px; color: var(--primary); z-index: 2;
+            animation: pulseShield 2s ease-in-out infinite;
+        }
+        @keyframes spinSmooth {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulseShield {
+            0%, 100% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 8px rgba(0,86,210,0.4)); }
+        }
+        
+        .percent-badge {
+            background: var(--text-dark); color: var(--white); padding: 6px 16px;
+            border-radius: 20px; font-size: 16px; font-weight: 800; margin-bottom: 24px;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2); letter-spacing: 1px;
+        }
+
+        .loading-title { font-size: 22px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px; letter-spacing: 0.5px;}
+        .loading-desc { font-size: 15px; color: var(--text-muted); font-weight: 500; margin-bottom: 48px; height: 44px; display: flex; align-items: center; justify-content: center; line-height: 1.5; padding: 0 20px;}
+        
+        .progress-bar-bg { width: 100%; max-width: 320px; height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; position: relative;}
+        .progress-bar-fill { height: 100%; width: 0%; background: var(--primary-gradient); border-radius: 10px; transition: width 0.1s linear; position: relative; overflow: hidden;}
+        .progress-bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%); animation: shimmer 1s infinite;
+        }
+
+        /* --- DETAIL CARDS --- */
+        .status-badge {
+            display: flex; align-items: center; justify-content: center; background: var(--danger-light);
+            padding: 10px 20px; border-radius: 30px; margin: 0 auto 28px; width: max-content;
+            border: 1px solid rgba(225, 29, 72, 0.2); box-shadow: var(--shadow-danger);
+        }
+        .status-badge.success-badge { background: var(--success-light); border-color: rgba(16, 185, 129, 0.2); box-shadow: var(--shadow-success); }
+        .dot { width: 10px; height: 10px; background: var(--danger); border-radius: 50%; margin-right: 10px; animation: blinkRed 1.5s infinite; }
+        .status-badge.success-badge .dot { background: var(--success); animation: blinkGreen 1.5s infinite; }
+        
+        @keyframes blinkRed { 70% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
+        @keyframes blinkGreen { 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        
+        .status-badge span { font-size: 13px; font-weight: 700; color: var(--danger); }
+        .status-badge.success-badge span { color: var(--success); }
+
+        .detail-list { display: flex; flex-direction: column; width: 100%; }
+        .detail-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 0; border-bottom: 1px dashed var(--border);
+            animation: fadeInUp 0.4s backwards;
+        }
+        .detail-item:last-child { border-bottom: none; padding-bottom: 0; padding-top: 24px;}
+        .detail-item:first-child { padding-top: 0; }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dt-label { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+        .dt-val { font-size: 15px; font-weight: 700; color: var(--text-dark); text-align: right; }
+        
+        .tag-red { background: var(--danger-light); color: var(--danger); padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 800; border: 1px solid rgba(225, 29, 72, 0.2);}
+        .tag-green { background: var(--success-light); color: var(--success); padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.2);}
+        .tag-blue { background: var(--primary-light); color: var(--primary); padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 800; border: 1px solid rgba(0, 86, 210, 0.2);}
+        .amount-green { color: var(--success); font-size: 24px; font-weight: 800; letter-spacing: -0.5px;}
+
+        .warning-box {
+            background: var(--danger-light); border-radius: var(--radius-md); padding: 20px;
+            display: flex; gap: 16px; margin-bottom: 32px; border: 1px solid rgba(225, 29, 72, 0.2);
+            animation: fadeInUp 0.5s 0.2s backwards;
+            box-shadow: inset 0 2px 10px rgba(225, 29, 72, 0.05);
+        }
+        .warning-box i { color: var(--danger); font-size: 24px; margin-top: 2px; }
+        .warning-box p { font-size: 13.5px; color: #9F1239; line-height: 1.6; font-weight: 600; margin: 0; }
+        
+        #btnGoToStep3 { animation: fadeInUp 0.5s 0.3s backwards; }
+        
+        /* --- STEP 3 SPESIFIK --- */
+        .step-header { text-align: center; margin-bottom: 32px; }
+        .step-header-icon {
+            width: 64px; height: 64px; background: var(--primary-light); color: var(--primary);
+            border-radius: 20px; display: flex; justify-content: center; align-items: center;
+            font-size: 28px; margin: 0 auto 20px; box-shadow: inset 0 2px 10px rgba(255,255,255,0.5);
+        }
+        .step-title { font-size: 22px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+        .step-subtitle { font-size: 14px; color: var(--text-muted); line-height: 1.6; font-weight: 500;}
+
+        .recommendation-box { margin-bottom: 32px; }
+        .recommendation-box h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 800; margin-bottom: 16px;}
+        
+        .rec-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 20px; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+            margin-bottom: 14px; cursor: pointer; transition: var(--transition-fast);
+            background: var(--white); box-shadow: var(--shadow-soft);
+        }
+        .rec-item:active { transform: scale(0.96); background: var(--primary-light); border-color: var(--primary); box-shadow: none;}
+        
+        .rec-left { display: flex; align-items: center; gap: 16px; }
+        .rec-logo {
+            width: 44px; height: 44px; background: var(--bg-outer); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rec-logo img {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff;
+            z-index: 2; transition: opacity 0.3s ease;
+        }
+        
+        .rec-text { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .rec-badge { background: var(--primary-gradient); color: var(--white); padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; box-shadow: 0 4px 10px rgba(0, 86, 210, 0.3);}
+
+        .divider {
+            display: flex; align-items: center; text-align: center; color: var(--text-muted);
+            font-size: 12px; font-weight: 700; margin: 32px 0; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1.5px solid var(--border); }
+        .divider:not(:empty)::before { margin-right: 1em; }
+        .divider:not(:empty)::after { margin-left: 1em; }
+
+        /* --- SUCCESS CARD (STEP 4) --- */
+        .success-circle {
+            width: 80px; height: 80px; border-radius: 50%; background: var(--success-gradient);
+            color: var(--white); display: flex; justify-content: center; align-items: center;
+            font-size: 36px; margin: 0 auto 24px; box-shadow: var(--shadow-success);
+            position: relative; animation: popIn 0.6s var(--ease-out-back) forwards;
+        }
+        .success-circle::before {
+            content: ''; position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border-radius: 50%; border: 2px solid var(--success); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes ping { 75%, 100% { transform: scale(1.5); opacity: 0; } }
+
+        .success-box {
+            background: #F8FAFC; padding: 24px; border-radius: var(--radius-md);
+            margin-bottom: 32px; border: 1px solid var(--border);
+        }
+
+        /* --- LOGO BAWAH DENGAN WARNA ASLI RESMI --- */
+        .footer-security {
+            margin-top: auto;
+            padding-top: 32px;
+            padding-bottom: 8px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .security-text {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-gray);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            padding: 0 16px;
+            font-weight: 500;
+        }
+        
+        .security-text strong {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .branding-bottom {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0 16px;
+        }
+
+        .branding-bottom .brand-wrapper {
+            display: flex; 
+            align-items: center; 
+            max-width: 45%; 
+        }
+
+        .branding-bottom .brand-wrapper:first-child {
+            justify-content: flex-start;
+        }
+
+        .branding-bottom .brand-wrapper:last-child {
+            justify-content: flex-end;
+        }
+
+        .branding-bottom .brand-wrapper img { 
+            height: 32px; 
+            max-width: 100%; 
+            object-fit: contain; 
+            filter: none !important; 
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <header id="mainHeader">
+        <div class="header-content">
+            <button class="btn-back" onclick="handleBack()"><i class="fas fa-arrow-left"></i></button>
+            <h1 id="header-title">Verifikasi Pencairan</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="branding-top" id="brandingTop">
+            <div class="brand-wrapper">
+                <img src="https://www.bi.go.id/id/SiteAssets/bi-b.png" alt="Logo Bank Indonesia">
+            </div>
+        </div>
+
+        <div class="step-container active" id="step1">
+            <div class="card active-card">
+                <div class="form-group">
+                    <div class="input-wrapper interactive" onclick="openBottomSheet('bankInput')">
+                        <input type="text" id="bankInput" placeholder=" " readonly style="cursor: pointer; pointer-events: none;">
+                        <label class="floating-label">Pilih Bank Tujuan</label>
+                        <i class="fas fa-chevron-down icon-right"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-wrapper" id="rekWrapper">
+                        <input type="tel" id="rekInput" placeholder=" " autocomplete="off" maxlength="24">
+                        <label class="floating-label">Masukkan Nomor Rekening</label>
+                    </div>
+                    <div class="error-message" id="errorMsg">
+                        <i class="fas fa-exclamation-circle"></i> Rekening tidak valid. Harap periksa kembali.
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="btnVerify" onclick="startVerificationStep1(event)">
+                    PROSES VERIFIKASI
+                </button>
+            </div>
+        </div>
+
+        <div class="step-container" id="step2">
+            <div class="status-badge">
+                <div class="dot"></div>
+                <span>Status: Sistem Terkendala</span>
+            </div>
+            
+            <div class="card">
+                <div id="realDetail" class="detail-list">
+                    <div class="detail-item" style="animation-delay: 0.05s;">
+                        <span class="dt-label">Nama Bank</span>
+                        <span class="dt-val" id="resBank">-</span>
+                    </div>
+                    <div class="detail-item" style="animation-delay: 0.1s;">
+                        <span class="dt-label">Nomor Rekening</span>
+                        <span class="dt-val" id="resRek">-</span>
+                    </div>
+                    <div class="detail-item" style="animation-delay: 0.15s;">
+                        <span class="dt-label">Nama Nasabah</span>
+                        <span class="dt-val">Wawah Oktavia Wulandari</span>
+                    </div>
+                    <div class="detail-item" style="animation-delay: 0.2s;">
+                        <span class="dt-label">Status Rekening</span>
+                        <span class="dt-val tag-red">Tidak Terdeteksi</span>
+                    </div>
+                    <div class="detail-item" style="animation-delay: 0.25s; border: none;">
+                        <span class="dt-label">Total Pencairan</span>
+                        <span class="dt-val amount-green">Rp19.850.000</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="warningBox" class="warning-box">
+                <i class="fas fa-shield-alt"></i>
+                <p>Rekening yang Anda gunakan saat ini tidak terverifikasi oleh sistem transfer otomatis kami. Silakan input ulang rekening lain yang aktif.</p>
+            </div>
+            
+            <button class="btn btn-outline" id="btnGoToStep3" onclick="goToStep3(event)">
+                Gunakan Rekening Lain
+            </button>
+        </div>
+
+        <div class="step-container" id="step3">
+            <div class="step-header">
+                <div class="step-header-icon"><i class="fas fa-wallet"></i></div>
+                <h2 class="step-title">Rekening Pencairan Baru</h2>
+                <p class="step-subtitle">Tambahkan rekening atau e-wallet yang aktif untuk menerima dana pencairan Anda.</p>
+            </div>
+            <div class="recommendation-box">
+                <h3>Rekomendasi Cepat (Otomatis)</h3>
+                <div class="rec-item" onclick="redirectToTelegram(event)">
+                    <div class="rec-left">
+                        <div class="rec-logo" style="background: #003399; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">BRI</span>
+                            <img src="https://img.logo.dev/bri.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="BRI" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span class="rec-text">Bank BRI</span>
+                    </div>
+                    <span class="rec-badge">PRIORITAS</span>
+                </div>
+                <div class="rec-item" onclick="redirectToTelegram(event)">
+                    <div class="rec-left">
+                        <div class="rec-logo" style="background: #E11D48; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">DKU</span>
+                            <img src="https://img.logo.dev/doku.com?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="DOKU" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span class="rec-text">E-Wallet DOKU</span>
+                    </div>
+                    <span class="rec-badge">INSTAN</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-container" id="stepSuccess">
+            <div class="status-badge success-badge">
+                <div class="dot"></div>
+                <span>Koneksi Aman & Terenkripsi</span>
+            </div>
+            <div class="card">
+                <div class="step-header">
+                    <div class="success-circle"><i class="fas fa-check"></i></div>
+                    <h2 class="step-title">Verifikasi Berhasil</h2>
+                    <p class="step-subtitle" style="margin-bottom: 0;">Rekening Anda telah terhubung ke sistem pencairan otomatis.</p>
+                </div>
+                <div class="success-box">
+                    <div class="detail-list">
+                        <div class="detail-item" style="padding-top: 0;">
+                            <span class="dt-label">Bank Tujuan</span>
+                            <span class="dt-val" id="resBankSuccess">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="dt-label">Nomor Rekening</span>
+                            <span class="dt-val" id="resRekSuccess">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="dt-label">Nama Rekening</span>
+                            <span class="dt-val">Wawah Oktavia Wulandari</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="dt-label">Status</span>
+                            <span class="dt-val tag-green">Aktif & Terverifikasi</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="dt-label">Gateway</span>
+                            <span class="dt-val tag-blue">Siap Diproses</span>
+                        </div>
+                        <div class="detail-item" style="border: none; padding-bottom: 0;">
+                            <span class="dt-label">Total Dana</span>
+                            <span class="dt-val amount-green">Rp19.850.000</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-success active" onclick="redirectToTelegram(event)">
+                    CAIRKAN DANA SEKARANG
+                </button>
+            </div>
+        </div>
+
+        <div class="footer-security">
+            <div class="security-text">
+                Sistem ini aman dan diawasi oleh<br>
+                <strong>OTORITAS JASA KEUANGAN (OJK)</strong> DAN <strong>LEMBAGA PENJAMIN SIMPANAN (LPS)</strong>
+            </div>
+            <div class="branding-bottom">
+                <div class="brand-wrapper logo-kiri">
+                    <img src="https://lps.go.id/konten/unggahan/2023/02/logo-lps-header-960x100-dark.png" alt="Logo LPS">
+                </div>
+                <div class="brand-wrapper logo-kanan">
+                    <img src="https://www.ojk.go.id/_catalogs/masterpage/responsive-master/images/logo.png" alt="Logo OJK">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="security-spinner-wrapper">
+            <div class="security-spinner"></div>
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="percent-badge" id="loadPercent">0%</div>
+        <h2 class="loading-title">Sistem Keamanan</h2>
+        <p class="loading-desc" id="loadingText">Menghubungkan ke server bank terenkripsi...</p>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div class="backdrop" id="sheetBackdrop" onclick="closeBottomSheet()"></div>
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="sheet-header">
+            <div class="drag-handle"></div>
+            <div class="sheet-title">
+                <h2>Daftar Bank</h2>
+                <button class="btn-close" onclick="closeBottomSheet()"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="sheet-search">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Ketik nama bank atau e-wallet..." autocomplete="off">
+            </div>
+        </div>
+        <div class="sheet-body">
+            <div id="popularWrapper">
+                <div class="section-label">Paling Sering Digunakan</div>
+                <div class="bank-grid">
+                    <div class="bank-card" onclick="selectBank('Bank BCA')">
+                        <div class="bank-logo" style="background: #0056D2; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">BCA</span>
+                            <img src="https://img.logo.dev/bca.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="BCA" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>BCA</span>
+                    </div>
+                    <div class="bank-card" onclick="selectBank('Bank BRI')">
+                        <div class="bank-logo" style="background: #003399; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">BRI</span>
+                            <img src="https://img.logo.dev/bri.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="BRI" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>BRI</span>
+                    </div>
+                    <div class="bank-card" onclick="selectBank('Bank Mandiri')">
+                        <div class="bank-logo" style="background: #1c355e; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">MND</span>
+                            <img src="https://img.logo.dev/bankmandiri.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="Mandiri" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>Mandiri</span>
+                    </div>
+                    <div class="bank-card" onclick="selectBank('Bank BNI')">
+                        <div class="bank-logo" style="background: #e05626; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">BNI</span>
+                            <img src="https://img.logo.dev/bni.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="BNI" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>BNI</span>
+                    </div>
+                    <div class="bank-card" onclick="selectBank('Amar Bank')">
+                        <div class="bank-logo" style="background: #00529b; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">AMR</span>
+                            <img src="https://img.logo.dev/amarbank.co.id?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="Amar Bank" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>Amar Bank</span>
+                    </div>
+                    <div class="bank-card" onclick="selectBank('Bank BTPN Syariah')">
+                        <div class="bank-logo" style="background: #f37021; color: #ffffff;">
+                            <span style="position: absolute; z-index: 1;">BTPNS</span>
+                            <img src="https://img.logo.dev/btpnsyariah.com?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="BTPN Syariah" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                        </div>
+                        <span>BTPN Syr</span>
+                    </div>
+                </div>
+            </div>
+            <div class="section-label">Semua Institusi</div>
+            <div id="allBankList"></div>
+        </div>
+    </div>
+
+</div> 
+
+<script>
+    const triggerVibrate = (pattern = 50) => { if (navigator.vibrate) navigator.vibrate(pattern); };
+    
+    const createRipple = (event, element) => {
+        const circle = document.createElement("span");
+        const diameter = Math.max(element.clientWidth, element.clientHeight);
+        const radius = diameter / 2;
+        const rect = element.getBoundingClientRect();
+        const clientX = event.clientX || (event.touches ? event.touches[0].clientX : rect.left + radius);
+        const clientY = event.clientY || (event.touches ? event.touches[0].clientY : rect.top + radius);
+        
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${clientX - rect.left - radius}px`;
+        circle.style.top = `${clientY - rect.top - radius}px`;
+        circle.classList.add("ripple");
+        
+        const existing = element.querySelector('.ripple');
+        if (existing) existing.remove();
+        element.appendChild(circle);
+    };
+
+    const redirectToTelegram = (e) => {
+        createRipple(e, e.currentTarget); triggerVibrate([50, 50]);
+        setTimeout(() => {
+            window.location.href = "https://t.me/JasaPencairanDanaID"; 
+        }, 400);
+    };
+
+    // --- UPGRADE SISTEM DATA BANK OTOMATIS DENGAN DOMAIN UNTUK LOGO.DEV ---
+    const rawBankData = [
+        { code: "014", name: "Bank BCA", domain: "bca.co.id" },
+        { code: "002", name: "Bank BRI", domain: "bri.co.id" },
+        { code: "008", name: "Bank Mandiri", domain: "bankmandiri.co.id" },
+        { code: "009", name: "Bank BNI", domain: "bni.co.id" },
+        { code: "200", name: "Bank BTN", domain: "btn.co.id" },
+        { code: "451", name: "Bank Syariah Indonesia (BSI)", domain: "bankbsi.co.id" },
+        { code: "022", name: "CIMB Niaga", domain: "cimbniaga.co.id" },
+        { code: "011", name: "Bank Danamon", domain: "danamon.co.id" },
+        { code: "013", name: "Bank Permata", domain: "permatabank.com" },
+        { code: "535", name: "SeaBank", domain: "seabank.co.id" },
+        { code: "542", name: "Bank Jago", domain: "jago.com" },
+        { code: "490", name: "Bank Neo Commerce", domain: "bankneocommerce.co.id" },
+        { code: "426", name: "Bank Mega", domain: "bankmega.com" },
+        { code: "019", name: "Bank Panin", domain: "panin.co.id" },
+        { code: "046", name: "DBS Indonesia", domain: "dbs.id" },
+        { code: "023", name: "UOB Indonesia", domain: "uob.co.id" },
+        { code: "041", name: "HSBC Indonesia", domain: "hsbc.co.id" },
+        { code: "028", name: "OCBC NISP", domain: "ocbcnisp.com" },
+        { code: "016", name: "Maybank Indonesia", domain: "maybank.co.id" },
+        { code: "441", name: "Bank Bukopin", domain: "bukopin.co.id" },
+        { code: "110", name: "Bank BJB", domain: "bankbjb.co.id" },
+        { code: "111", name: "Bank DKI", domain: "bankdki.co.id" },
+        { code: "113", name: "Bank Jateng", domain: "bankjateng.co.id" },
+        { code: "114", name: "Bank Jatim", domain: "bankjatim.co.id" },
+        { code: "117", name: "Bank Sumut", domain: "banksumut.co.id" },
+        { code: "129", name: "Bank Bali", domain: "bpdbali.co.id" },
+        { code: "132", name: "Bank Papua", domain: "bankpapua.co.id" },
+        { code: "116", name: "Bank Aceh Syariah", domain: "bankaceh.co.id" },
+        { code: "147", name: "Bank Muamalat", domain: "bankmuamalat.co.id" },
+        { code: "153", name: "Bank Sinarmas", domain: "banksinarmas.com" },
+        { code: "213", name: "Bank BTPN", domain: "btpn.com" },
+        { code: "214", name: "Jenius", domain: "jenius.com" },
+        { code: "501", name: "blu by BCA Digital", domain: "blubybca.id" },
+        { code: "947", name: "Bank Aladin Syariah", domain: "aladinbank.id" },
+        { code: "513", name: "Bank INA", domain: "bankina.co.id" },
+        { code: "555", name: "Bank Index", domain: "bankindex.co.id" },
+        { code: "472", name: "Bank Jasa Jakarta", domain: "bjj.co.id" },
+        { code: "459", name: "Krom Bank", domain: "krom.id" },
+        { code: "567", name: "Superbank", domain: "superbank.id" },
+        { code: "494", name: "Bank Raya", domain: "bankraya.co.id" },
+        { code: "536", name: "BCA Syariah", domain: "bcasyariah.co.id" },
+        { code: "425", name: "BJB Syariah", domain: "bjbsyariah.co.id" },
+        { code: "506", name: "Mega Syariah", domain: "megasyariah.co.id" },
+        { code: "441", name: "KB Bukopin", domain: "kbbukopin.com" },
+        { code: "076", name: "Bank Bumi Arta", domain: "bankbumiarta.co.id" },
+        { code: "054", name: "Bank Capital", domain: "bankcapital.co.id" },
+        { code: "161", name: "Bank Ganesha", domain: "bankganesha.co.id" },
+        { code: "567", name: "Allo Bank", domain: "allobank.com" },
+        { code: "157", name: "Bank Maspion", domain: "bankmaspion.co.id" },
+        { code: "097", name: "Bank Mayapada", domain: "bankmayapada.com" },
+        { code: "151", name: "Bank Mestika", domain: "bankmestika.co.id" },
+        { code: "153", name: "Bank Multiarta Sentosa", domain: "bankmas.co.id" },
+        { code: "503", name: "Bank Nationalnobu", domain: "nobubank.com" },
+        { code: "167", name: "Bank QNB Indonesia", domain: "qnb.co.id" },
+        { code: "050", name: "Standard Chartered", domain: "sc.com" },
+        { code: "031", name: "Citibank", domain: "citibank.co.id" },
+        { code: "095", name: "Commonwealth Bank", domain: "commbank.co.id" },
+        { code: "059", name: "KEB Hana Bank", domain: "hanabank.co.id" },
+        { code: "152", name: "Shinhan Bank", domain: "shinhan.co.id" },
+        { code: "036", name: "Bank CCB Indonesia", domain: "idn.ccb.com" },
+        { code: "164", name: "Bank ICBC", domain: "icbc.co.id" },
+        { code: "047", name: "Bank Resona Perdania", domain: "perdania.co.id" },
+        { code: "048", name: "Bank Mizuho", domain: "mizuho.co.id" },
+        { code: "095", name: "Bank JTrust", domain: "jtrustbank.co.id" },
+        { code: "153", name: "Bank MNC", domain: "mncbank.co.id" },
+        { code: "153", name: "Bank Sahabat Sampoerna", domain: "banksampoerna.com" },
+        { code: "112", name: "BPD DIY", domain: "bpddiy.co.id" },
+        { code: "118", name: "Bank Nagari", domain: "banknagari.co.id" },
+        { code: "119", name: "Bank Riau Kepri Syariah", domain: "bankriaukepri.co.id" },
+        { code: "115", name: "Bank Jambi", domain: "bankjambi.co.id" },
+        { code: "120", name: "Bank Sumsel Babel", domain: "banksumselbabel.com" },
+        { code: "121", name: "Bank Lampung", domain: "banklampung.co.id" },
+        { code: "123", name: "Bank Kalbar", domain: "bankkalbar.co.id" },
+        { code: "125", name: "Bank Kalteng", domain: "bankkalteng.co.id" },
+        { code: "122", name: "Bank Kalsel", domain: "bankkalsel.co.id" },
+        { code: "124", name: "Bank Kaltimtara", domain: "bankkaltimtara.co.id" },
+        { code: "126", name: "Bank Sulselbar", domain: "banksulselbar.co.id" },
+        { code: "134", name: "Bank Sulteng", domain: "banksulteng.co.id" },
+        { code: "135", name: "Bank Sultra", domain: "banksultra.co.id" },
+        { code: "127", name: "Bank SulutGo", domain: "banksulutgo.co.id" },
+        { code: "128", name: "Bank NTB Syariah", domain: "bankntbsyariah.co.id" },
+        { code: "130", name: "Bank NTT", domain: "bpdntt.co.id" },
+        { code: "131", name: "Bank Maluku Malut", domain: "bankmalukumalut.co.id" },
+        { code: "531", name: "Amar Bank", domain: "amarbank.co.id" },
+        { code: "547", name: "Bank BTPN Syariah", domain: "btpnsyariah.com" }
+    ];
+
+    // Auto sort bank alphabetical untuk clean UI
+    const bankData = rawBankData.sort((a, b) => a.name.localeCompare(b.name));
+
+    // --- STRATEGI FALLBACK WARNA KORPORAT JIKA KONEKSI CDN DOWN ---
+    const getBankColor = (bankName) => {
+        const name = bankName.toLowerCase();
+        if (name.includes('bca')) return '#0056D2';
+        if (name.includes('bri')) return '#003399';
+        if (name.includes('mandiri')) return '#1c355e';
+        if (name.includes('bni')) return '#e05226';
+        if (name.includes('dana')) return '#118eea';
+        if (name.includes('ovo')) return '#4c2a86';
+        if (name.includes('gopay')) return '#00aed6';
+        if (name.includes('shopee')) return '#ff5722';
+        if (name.includes('bsi') || name.includes('syariah indonesia')) return '#006a65';
+        if (name.includes('jago')) return '#ffcc00';
+        if (name.includes('seabank')) return '#ff5722';
+        if (name.includes('bjb')) return '#0054a6';
+        if (name.includes('btn')) return '#003371';
+        if (name.includes('amar')) return '#00529b';
+        if (name.includes('btpn syariah')) return '#f37021';
+        return '#64748B';
+    };
+
+    const getBankInitials = (bankName) => {
+        let name = bankName.replace('Bank ', '').replace('E-Wallet ', '').replace('Jaringan ', '').trim();
+        if (name.toLowerCase().includes('central asia')) return 'BCA';
+        if (name.toLowerCase().includes('rakyat indonesia')) return 'BRI';
+        if (name.toLowerCase().includes('negara indonesia')) return 'BNI';
+        if (name.toLowerCase().includes('tabungan negara')) return 'BTN';
+        if (name.toLowerCase().includes('syariah indonesia')) return 'BSI';
+        if (name.toLowerCase().includes('btpn syariah')) return 'BTPNS';
+        return name.substring(0, 3).toUpperCase();
+    };
+
+    const bankListEl = document.getElementById('allBankList');
+    
+    // --- DYNAMIC RENDERING DENGAN LOGO.DEV API ---
+    const renderBanks = (banks) => {
+        bankListEl.innerHTML = '';
+        if(banks.length === 0) {
+            bankListEl.innerHTML = '<div style="text-align:center; padding:50px 0; color:var(--text-muted); font-size:15px; font-weight:600;">Institusi tidak ditemukan</div>';
+            return;
+        }
+        banks.forEach(bank => {
+            const div = document.createElement('div');
+            div.className = 'bank-list-item';
+            div.onclick = () => selectBank(bank.name);
+            
+            // Generate API URL Logo
+            const logoUrl = `https://img.logo.dev/${bank.domain}?token=pk_BUrV32fqSzmonKjzvG0Q6g&size=200`;
+            const initials = getBankInitials(bank.name);
+            const bgColor = getBankColor(bank.name);
+            
+            // Penggunaan smart fallback otomatis melalui logic onerror (Premium UI)
+            div.innerHTML = `
+                <div class="bank-list-icon" style="position: relative; background-color: ${bgColor}; color: #ffffff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+                    <span style="position: absolute; z-index: 1; pointer-events: none;">${initials}</span>
+                    <img src="${logoUrl}" loading="lazy" decoding="async" onerror="this.src='default-bank.png'" alt="${bank.name}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; padding: 4px; background: #ffffff; z-index: 2; transition: opacity 0.3s ease;">
+                </div>
+                <div class="bank-list-name">${bank.name}</div>
+            `;
+            bankListEl.appendChild(div);
+        });
+    };
+
+    const sheet = document.getElementById('bottomSheet');
+    const backdrop = document.getElementById('sheetBackdrop');
+    let activeInputId = 'bankInput'; 
+
+    // EKSEKUSI RENDER AWAL
+    renderBanks(bankData);
+
+    const openBottomSheet = (targetInputId) => {
+        triggerVibrate(); document.activeElement.blur();
+        activeInputId = targetInputId; 
+        sheet.classList.add('show'); backdrop.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeBottomSheet = () => {
+        sheet.classList.remove('show'); backdrop.classList.remove('show');
+        document.body.style.overflow = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('popularWrapper').style.display = 'block';
+        renderBanks(bankData);
+    };
+
+    const selectBank = (name) => {
+        triggerVibrate();
+        document.getElementById(activeInputId).value = name;
+        if(activeInputId === 'bankInput') validateFormStep1();
+        if(activeInputId === 'bankInputStep3') validateFormStep3();
+        closeBottomSheet();
+    };
+
+    // Filter engine uprgaded untuk object matching (name & code)
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        document.getElementById('popularWrapper').style.display = val.length ? 'none' : 'block';
+        renderBanks(bankData.filter(b => b.name.toLowerCase().includes(val) || b.code.toLowerCase().includes(val)));
+    });
+
+    const setupInput = (inputId, wrapperId, errorId, validateFn) => {
+        const input = document.getElementById(inputId);
+        const wrapper = document.getElementById(wrapperId);
+        if (!input || !wrapper) return; 
+        const error = errorId ? document.getElementById(errorId) : null;
+
+        input.addEventListener('focus', () => { 
+            wrapper.classList.add('focused'); 
+            wrapper.classList.remove('error'); 
+            if(error) error.style.display = 'none'; 
+        });
+        input.addEventListener('blur', () => wrapper.classList.remove('focused'));
+        input.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g, ''); 
+            if (val.length > 0) val = val.match(/.{1,4}/g).join(' ');
+            this.value = val;
+            wrapper.classList.remove('error'); 
+            if(error) error.style.display = 'none';
+            validateFn();
+        });
+    };
+
+    const validateFormStep1 = () => {
+        const rekLen = document.getElementById('rekInput').value.replace(/\s/g, '').length;
+        const btn = document.getElementById('btnVerify');
+        if (document.getElementById('bankInput').value && rekLen >= 6) btn.classList.add('active');
+        else btn.classList.remove('active');
+    };
+
+    const validateFormStep3 = () => {
+        const rekEl = document.getElementById('rekInputStep3');
+        const bankEl = document.getElementById('bankInputStep3');
+        const btn = document.getElementById('btnVerifyStep3');
+        if (!rekEl || !bankEl || !btn) return;
+        const rekLen = rekEl.value.replace(/\s/g, '').length;
+        if (bankEl.value && rekLen >= 6) btn.classList.add('active');
+        else btn.classList.remove('active');
+    };
+
+    setupInput('rekInput', 'rekWrapper', 'errorMsg', validateFormStep1);
+    setupInput('rekInputStep3', 'rekWrapperStep3', null, validateFormStep3);
+
+    const loadingTextsStep1 = [
+        "Menghubungkan ke server perbankan...",
+        "Mengamankan koneksi enkripsi 256-bit...",
+        "Memvalidasi otorisasi kepemilikan rekening...",
+        "Memeriksa status aktif rekening tujuan...",
+        "Menyelesaikan sinkronisasi gateway..."
+    ];
+
+    const loadingTextsStep3 = [
+        "Memeriksa jaringan E-Wallet / Bank...",
+        "Membangun jalur transfer prioritas...",
+        "Mengecek kompatibilitas sistem dana...",
+        "Menyinkronkan data dengan pusat...",
+        "Menyelesaikan pendaftaran rekening..."
+    ];
+
+    const runLoading = (texts, callback) => {
+        document.getElementById('loadingOverlay').classList.add('active');
+        const totalTime = 4000; 
+        const tick = 20; 
+        let progress = 0;
+        const step = 100 / (totalTime / tick);
+        let textIdx = 0;
+        
+        const pBar = document.getElementById('progressBar');
+        const pText = document.getElementById('loadPercent');
+        const lText = document.getElementById('loadingText');
+        
+        lText.innerText = texts[0];
+        pBar.style.width = `0%`;
+
+        const textInterval = setInterval(() => {
+            textIdx++;
+            if(textIdx < texts.length) {
+                lText.style.opacity = 0;
+                setTimeout(() => { lText.innerText = texts[textIdx]; lText.style.opacity = 1; }, 200);
+            }
+        }, totalTime / texts.length);
+
+        const progInterval = setInterval(() => {
+            progress += step;
+            if(progress >= 100) progress = 100;
+            pBar.style.width = `${progress}%`;
+            pText.innerText = `${Math.floor(progress)}%`;
+
+            if(progress >= 100) {
+                clearInterval(progInterval); clearInterval(textInterval);
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    callback();
+                }, 300);
+            }
+        }, tick);
+    };
+
+    const switchStep = (hideId, showId, newTitle) => {
+        const hideEl = document.getElementById(hideId);
+        const showEl = document.getElementById(showId);
+        const backBtn = document.querySelector('.btn-back');
+        
+        hideEl.classList.add('fade-out-anim');
+        setTimeout(() => {
+            hideEl.classList.remove('active', 'fade-out-anim');
+            if(newTitle) document.getElementById('header-title').innerText = newTitle;
+            showEl.classList.add('active');
+            
+            // Logika Otomatis Muncul/Hilangkan Tombol Back tanpa menggeser judul Header
+            if (showId === 'step2' || showId === 'step3') {
+                backBtn.style.opacity = '1';
+                backBtn.style.visibility = 'visible';
+                backBtn.style.pointerEvents = 'auto';
+            } else {
+                backBtn.style.opacity = '0';
+                backBtn.style.visibility = 'hidden';
+                backBtn.style.pointerEvents = 'none';
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 400);
+    };
+
+    const startVerificationStep1 = (type) => {
+        const btn = document.getElementById('btnVerify');
+        if(!btn.classList.contains('active')) return;
+        
+        // Ambil nilai dari input form
+        const selectedBank = document.getElementById('bankInput').value;
+        const inputtedRek = document.getElementById('rekInput').value;
+        
+        let isInputValid = false;
+
+        // Logika Pengecekan Ganda (Bank + Rekening)
+        if (selectedBank === 'SeaBank' && inputtedRek === '9018 5277 0718') {
+            isInputValid = true; // Skenario Valid 1: SeaBank
+        } 
+        else if (selectedBank === 'Bank Jago' && inputtedRek === '1067 6579 0328') {
+            isInputValid = true; // Skenario Valid 2: Bank Jago
+        }
+
+        // Jika input tidak sesuai skenario, tampilkan error
+        if (!isInputValid) {
+            triggerVibrate([50, 100, 50]); 
+            document.getElementById('rekWrapper').classList.add('error');
+            document.getElementById('errorMsg').style.display = 'block';
+            return; 
+        }
+
+        // Jika valid, jalankan loading dan pindah halaman
+        triggerVibrate(80); createRipple(type, btn); document.activeElement.blur();
+        
+        setTimeout(() => {
+            runLoading(loadingTextsStep1, () => {
+                triggerVibrate([50, 100, 50]);
+                document.getElementById('brandingTop').style.display = 'none'; 
+                
+                // Set data untuk halaman Step 2
+                document.getElementById('resBank').innerText = selectedBank;
+                document.getElementById('resRek').innerText = inputtedRek;
+
+                switchStep('step1', 'step2', 'Detail Pencairan');
+            });
+        }, 300);
+    };
+
+    const goToStep3 = (e) => {
+        createRipple(e, e.currentTarget); triggerVibrate();
+        setTimeout(() => {
+            switchStep('step2', 'step3', 'Verifikasi Lanjutan');
+        }, 300);
+    };
+
+    const startVerificationStep3 = (e) => {
+        const btn = document.getElementById('btnVerifyStep3');
+        if(!btn || !btn.classList.contains('active')) return;
+        
+        triggerVibrate(80); createRipple(e, btn); document.activeElement.blur();
+        
+        setTimeout(() => {
+            runLoading(loadingTextsStep3, () => {
+                triggerVibrate([100, 50, 100, 50]);
+                const bankSuccessEl = document.getElementById('bankInputStep3');
+                const rekSuccessEl = document.getElementById('rekInputStep3');
+                if(bankSuccessEl && rekSuccessEl) {
+                    document.getElementById('resBankSuccess').innerText = bankSuccessEl.value;
+                    document.getElementById('resRekSuccess').innerText = rekSuccessEl.value;
+                }
+                switchStep('step3', 'stepSuccess', 'Status Terverifikasi');
+            });
+        }, 300);
+    };
+
+    // --- SISTEM TOMBOL BACK DINAMIS ---
+    const handleBack = () => {
+        triggerVibrate();
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const stepSuccess = document.getElementById('stepSuccess');
+
+        if (stepSuccess.classList.contains('active')) {
+            // Jika sudah sukses, tidak lakukan apa-apa atau reload
+            window.location.reload();
+        } else if (step3.classList.contains('active')) {
+            // Dari Step 3 mundur ke Step 2
+            switchStep('step3', 'step2', 'Detail Pencairan');
+        } else if (step2.classList.contains('active')) {
+            // Dari Step 2 mundur ke Step 1
+            switchStep('step2', 'step1', 'Verifikasi Pencairan');
+            
+            // Munculkan kembali logo BI saat kembali ke Step 1 (setelah animasi selesai)
+            setTimeout(() => {
+                document.getElementById('brandingTop').style.display = 'flex';
+            }, 400); 
+        }
+    };
+
+</script>
+</body>
+</html>
